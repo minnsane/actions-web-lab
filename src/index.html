@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse · 배포 실험실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101724;color:white;font:16px system-ui;display:grid;place-items:center;min-height:100svh}
+main{width:min(92vw,430px);padding:32px;background:#1a2536;border-radius:28px;border:1px solid #35445b}
+small{color:#8ef7cd;letter-spacing:2px}h1{font-size:24px}output{display:block;text-align:center;font:bold 88px monospace;padding:32px 0}
+div{display:flex;gap:10px}button{cursor:pointer;color:white;background:#33435c;border:0;border-radius:14px;padding:16px;font:bold 18px system-ui;flex:1}button:last-child{background:#8ef7cd;color:#123326}footer{margin-top:28px;color:#adbed5;font:13px monospace}
+</style>
+<main>
+<small>● PULSE / WEB LAB</small>
+<h1>클릭 카운터</h1>
+<output aria-live="polite">0</output>
+<div><button aria-label="감소">−</button><button>초기화</button><button aria-label="증가">+</button></div>
+<footer>BUILD · __VERSION__</footer>
+</main>
+<script type="module">
+import {change} from './counter.mjs'
+const display = document.querySelector('output')
+document.querySelectorAll('button').forEach((button,i) => {
+  button.onclick = () => display.value = change(Number(display.value), i-1)
+})
+</script>
+</html>
