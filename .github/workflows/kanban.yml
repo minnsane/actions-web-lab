@@ -1,0 +1,35 @@
+name: Kanban sync
+on:
+  issues:
+    types: [opened, reopened, closed, assigned, unassigned, transferred]
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, edited, closed, ready_for_review, converted_to_draft]
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: kanban-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'minnsane/actions-web-lab' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Only run trusted main code. Never check out a contributor branch.
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - name: Reconcile GitHub Projects statuses
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Configure PROJECT_TOKEN in Actions secrets"
+            exit 1
+          fi
+          python3 .github/scripts/kanban.py
