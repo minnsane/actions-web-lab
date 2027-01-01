@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   prefix:
-    name: Commit prefix
+    name: ${{ github.event_name == 'pull_request' && 'PR commit prefix' || 'Push commit prefix' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
