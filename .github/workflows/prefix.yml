@@ -1,0 +1,37 @@
+name: Commit policy
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: ['**']
+permissions:
+  contents: read
+jobs:
+  prefix:
+    name: Commit prefix
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check subjects and PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          message=$(mktemp)
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            printf '%s\n' "$TITLE" > "$message"
+            .githooks/commit-msg "$message"
+          fi
+          if [[ "$BASE" =~ ^0+$ ]] || ! git cat-file -e "$BASE"; then
+            BASE=$(git merge-base origin/main "$TIP")
+          fi
+          commits=$(git rev-list "$BASE..$TIP")
+          for sha in $commits; do
+            echo "Checking $sha"
+            git show -s --format=%B "$sha" > "$message"
+            .githooks/commit-msg "$message"
+          done
