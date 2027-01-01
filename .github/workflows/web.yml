@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: 22
       - run: node build.mjs
+      - run: node check-size.mjs
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: dist
